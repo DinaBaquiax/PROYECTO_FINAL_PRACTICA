@@ -18,18 +18,26 @@
 <div class="d-lg-flex">
     <aside class="offcanvas-lg offcanvas-start sidebar" id="menu">
         <h5 class="text-center py-4 m-0 fw-bold">BETHEL TOTO</h5>
-        @foreach ([
-            'GENERAL'        => [['inicio', 'house', 'Inicio']],
-            'INVENTARIO'     => [['productos.index', 'briefcase', 'Productos y Accesorios']],
-            'TALLER TÉCNICO' => [['reparaciones.index', 'wrench', 'Reparaciones'], ['precios.index', 'currency-dollar', 'Precios de servicio']],
-            'REPORTES'       => [['reportes', 'file-earmark-pdf', 'Reportes en PDF']],
-        ] as $seccion => $enlaces)
-            <small class="px-3 mt-3 d-block fw-bold">{{ $seccion }}</small>
-            @foreach ($enlaces as [$ruta, $icono, $texto])
-                <a href="{{ route($ruta) }}" @class(['active' => request()->routeIs(Str::before($ruta, '.') . '*')])>
-                    <i class="bi bi-{{ $icono }}"></i> {{ $texto }}
-                </a>
-            @endforeach
+        @php
+            $menu = [
+                'GENERAL'        => [['inicio', 'house', 'Inicio', ['Atencion', 'Tecnico']]],
+                'INVENTARIO'     => [['productos.index', 'briefcase', 'Productos y Accesorios', ['Atencion']]],
+                'VENTAS'         => [['ventas.index', 'cart', 'Ventas', ['Atencion']]],
+                'TALLER TÉCNICO' => [['reparaciones.index', 'wrench', 'Reparaciones', ['Atencion', 'Tecnico']],
+                                     ['precios.index', 'currency-dollar', 'Precios de servicio', ['Tecnico']]],
+                'REPORTES'       => [['reportes', 'file-earmark-pdf', 'Reportes en PDF', []]],
+            ];
+        @endphp
+        @foreach ($menu as $seccion => $enlaces)
+            @php $visibles = array_filter($enlaces, fn ($e) => auth()->user()->puede(...$e[3])); @endphp
+            @if ($visibles)
+                <small class="px-3 mt-3 d-block fw-bold">{{ $seccion }}</small>
+                @foreach ($visibles as [$ruta, $icono, $texto])
+                    <a href="{{ route($ruta) }}" @class(['active' => request()->routeIs(Str::before($ruta, '.') . '*')])>
+                        <i class="bi bi-{{ $icono }}"></i> {{ $texto }}
+                    </a>
+                @endforeach
+            @endif
         @endforeach
         <form method="POST" action="{{ route('logout') }}" class="mt-auto p-3">
             @csrf <button class="btn btn-outline-light btn-sm w-100">Cerrar sesión</button>

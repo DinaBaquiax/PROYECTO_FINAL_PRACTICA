@@ -1,13 +1,30 @@
 @extends('layouts.panel')
-@section('titulo', 'Inicio')
+@section('titulo', 'Reportes')
 @section('contenido')
-<h4>Sistema Gestión de Inventario</h4>
-<div class="row g-3 mt-1">
-    @foreach ([['Productos activos', $productos], ['Reparaciones pendientes', $estados['Pendiente'] ?? 0],
-               ['Reparaciones en proceso', $estados['En proceso'] ?? 0], ['Reparaciones entregadas', $estados['Entregado'] ?? 0]] as [$titulo, $n])
-        <div class="col-6 col-lg-3"><div class="card text-center p-3">
-            <div class="fs-1 fw-bold">{{ $n }}</div><small>{{ $titulo }}</small>
-        </div></div>
-    @endforeach
+<h4>Reportes en PDF</h4>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card p-3">
+            <h6>Reporte específico de producto</h6>
+            <p class="text-muted small">Seleccione un producto para generar su PDF</p>
+            <form method="GET" action="{{ route('reportes.producto') }}" target="_blank" class="input-group">
+                <select name="id_producto" class="form-select">
+                    @foreach ($productos as $p)<option value="{{ $p->id_producto }}">{{ $p->codigo }} {{ $p->nombre }}</option>@endforeach
+                </select>
+                <button class="btn btn-primary">Generar PDF</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3">
+            <h6>Reporte general de inventario</h6>
+            <p class="text-muted small">Exporta los productos registrados en un rango de fechas</p>
+            <form method="GET" action="{{ route('reportes.inventario') }}" target="_blank" class="row g-2">
+                <div class="col-6"><label class="form-label small">Fecha de inicio</label><input type="date" name="desde" class="form-control" required></div>
+                <div class="col-6"><label class="form-label small">Fecha final</label><input type="date" name="hasta" class="form-control" required></div>
+                <div class="col-12"><button class="btn btn-primary w-100">Generar PDF</button></div>
+            </form>
+        </div>
+    </div>
 </div>
 @endsection

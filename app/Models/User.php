@@ -49,4 +49,9 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function puede(string ...$roles): bool
+    {
+        return $this->rol === 'Encargado' || in_array($this->rol, $roles);
+    }
 }

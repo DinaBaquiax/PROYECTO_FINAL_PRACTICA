@@ -2,3 +2,14 @@
          background:#0f3a40 !important;color:#fff;min-height:100vh;min-height:100dvh}
 .sidebar a{display:block;padding:.6rem 1rem;color:#cfe3e6;text-decoration:none}
 .sidebar a:hover,.sidebar a.active{background:rgba(255,255,255,.12);color:#fff}
+
+.hero{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;
+      color:#fff;border-radius:16px;padding:1.5rem;background:linear-gradient(135deg,#0f3a40,#1b6b75)}
+.tile{display:flex;align-items:center;gap:1rem;height:100%;padding:1.1rem 1.2rem;background:#fff;
+      border:1px solid #e5eaec;border-radius:16px;box-shadow:0 1px 3px rgba(15,58,64,.06);
+      transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,58,64,.12)}
+.tile .icono{display:flex;align-items:center;justify-content:center;flex:none;
+             width:48px;height:48px;border-radius:12px;font-size:1.4rem}
+.tile small{display:block;color:#6b7c80;text-transform:uppercase;letter-spacing:.04em;font-size:.72rem}
+.tile strong{font-size:1.25rem}

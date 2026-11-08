@@ -11,7 +11,7 @@ class InicioController extends Controller
     {
         return view('inicio', [
             'productos' => Producto::where('estado', 'Activo')->count(),
-            'estados'   => Reparacion::selectRaw('estado, count(*) as total')->groupBy('estado')->pluck('total', 'estado'),
+            'estados'   => Reparacion::selectRaw('estado, count(*) as cantidad')->groupBy('estado')->pluck('cantidad', 'estado'),
         ]);
     }
 }

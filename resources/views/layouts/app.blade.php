@@ -112,12 +112,19 @@
 
 <body class="antialiased">
 
-    <div class="min-h-screen flex">
+    <div x-data="{sidebarAbierto:true}" class="min-h-screen flex">
 
-        <aside class="menu-lateral">
+        <aside :class="sidebarAbierto ? 'w-64 translate-x-0' : 'w-0 -translate-x-full overflow-hidden'" class="menu-lateral transition-all duration-300">
+            <div class="flex items-center justify-between mb-4">
 
-            <h1 class="nombre-tienda">BETHEL TOTO</h1>
-
+                <h1 class="nombre-tienda m-0text-white">BETHEL TOTO</h1>
+                <button @click="sidebarAbierto = !sidebarAbierto" class="text-black hover:text-gray-800 focus:outline-none transition-transform" :class="!sidebarAbierto ? 'mx-auto' : ''">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+            
             <div class="grupo-menu">
                 <h2 class="titulo-menu">GENERAL</h2>
 
