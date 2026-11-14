@@ -6,6 +6,7 @@ class Reparacion extends Modelo
 {
     protected $table = 'reparacion';
     protected $primaryKey = 'id_orden';
+    protected $casts = ['fecha_ingreso' => 'datetime', 'fecha_entrega' => 'datetime'];
 
     const ESTADOS = ['Pendiente' => 'warning', 'En proceso' => 'info', 'Reparado' => 'primary', 'Entregado' => 'success'];
 

@@ -14,10 +14,10 @@ class VentaController extends Controller
 
     public function index(Request $r)
     {
-        $ventas = Venta::with('usuario')
+        $ventas = Venta::with('usuario', 'productos')
             ->when($r->desde, fn ($q, $v) => $q->where('fecha_venta', '>=', $v))
             ->when($r->hasta, fn ($q, $v) => $q->where('fecha_venta', '<=', $v))
-            ->latest('id_venta')->paginate(10)->withQueryString();
+            ->orderBy('id_venta')->paginate(10)->withQueryString();
 
         return view('ventas.index', compact('ventas'));
     }
@@ -33,13 +33,20 @@ class VentaController extends Controller
     {
         $datos = $r->validate([
             'metodo_pago' => 'required|in:' . implode(',', self::PAGOS),
-            'items'       => 'required|array',
-            'items.*'     => 'nullable|integer|min:0',
+            'producto'    => 'required|array|min:1',
+            'producto.*'  => 'required|integer',
+            'cantidad'    => 'required|array',
+            'cantidad.*'  => 'required|integer|min:1',
+        ], [
+            'producto.*.required' => 'Selecciona un producto en cada línea',
+            'cantidad.*.required' => 'Escribe la cantidad en cada línea',
+            'cantidad.*.integer'  => 'La cantidad debe ser un número entero',
+            'cantidad.*.min'      => 'La cantidad mínima es 1',
         ]);
 
-        $cantidades = collect($datos['items'])->filter(fn ($n) => $n > 0);
-        if ($cantidades->isEmpty()) {
-            throw ValidationException::withMessages(['items' => 'Agrega al menos un producto']);
+        $cantidades = collect();
+        foreach ($datos['producto'] as $i => $id) {
+            $cantidades[$id] = ($cantidades[$id] ?? 0) + (int) $datos['cantidad'][$i];
         }
 
         $venta = DB::transaction(function () use ($datos, $cantidades) {
@@ -50,7 +57,7 @@ class VentaController extends Controller
             foreach ($cantidades as $id => $n) {
                 $p = $productos[$id] ?? null;
                 if (! $p || $p->estado !== 'Activo' || $p->stock < $n) {
-                    throw ValidationException::withMessages(['items' => 'Producto no disponible o sin stock suficiente: ' . ($p->nombre ?? "#$id")]);
+                    throw ValidationException::withMessages(['producto' => 'Producto no disponible o sin stock suficiente: ' . ($p->nombre ?? "#$id")]);
                 }
                 $p->decrement('stock', $n);
                 $detalle[$id] = ['cantidad' => $n, 'precio_unitario' => $p->precio_venta];

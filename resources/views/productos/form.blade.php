@@ -1,8 +1,8 @@
 @extends('layouts.panel')
 @section('titulo', 'Producto')
+@section('encabezado', $producto->exists ? 'Editar producto' : 'Crear nuevo producto')
 @section('contenido')
-<h4>{{ $producto->exists ? 'Editar' : 'Crear nuevo' }} producto</h4>
-<form method="POST" class="row g-3" action="{{ $producto->exists ? route('productos.update', $producto) : route('productos.store') }}">
+<form method="POST" class="row g-3 formulario" action="{{ $producto->exists ? route('productos.update', $producto) : route('productos.store') }}">
     @csrf
     @if ($producto->exists) @method('PUT') @endif
 
@@ -20,8 +20,8 @@
     @endif
 
     <div class="col-12 text-end">
-        <a href="{{ route('productos.index') }}" class="btn btn-light border-dark border-2" style="background-color: #C2BDBA;">Cancelar</a>
-        <button class="btn btn-primary border border-dark border-2">Guardar</button>
+        <a href="{{ route('productos.index') }}" class="btn btn-light">Cancelar</a>
+        <button class="btn btn-primary">Guardar</button>
     </div>
 </form>
 @endsection

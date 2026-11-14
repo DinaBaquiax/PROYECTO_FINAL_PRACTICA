@@ -6,6 +6,7 @@ class Venta extends Modelo
 {
     protected $table = 'venta';
     protected $primaryKey = 'id_venta';
+    protected $casts = ['fecha_venta' => 'date'];
 
     public function usuario() { return $this->belongsTo(User::class, 'id_usuario'); }
 

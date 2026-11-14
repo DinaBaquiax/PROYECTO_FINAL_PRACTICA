@@ -5,27 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Bethel Toto · @yield('titulo')</title>
+    <script>try { if (localStorage.getItem('menuOculto') === '1') document.documentElement.classList.add('menu-oculto'); } catch (e) {}</script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ asset('css/panel.css') }}" rel="stylesheet">
 </head>
 <body>
-<nav class="navbar bg-white border-bottom d-lg-none px-3">
-    <button class="btn" data-bs-toggle="offcanvas" data-bs-target="#menu"><i class="bi bi-list fs-4"></i></button>
-    <strong>BETHEL TOTO</strong>
-</nav>
+<header class="barra">
+    <div class="marca">
+        <button id="alternar" type="button" class="btn" aria-label="Mostrar u ocultar menú"><i class="bi bi-list fs-5"></i></button>
+        <strong>BETHEL TOTO</strong>
+    </div>
+    <span class="encabezado">@yield('encabezado')</span>
+</header>
 
-<div class="d-lg-flex">
-    <aside class="offcanvas-lg offcanvas-start sidebar" id="menu">
-        <h5 class="text-center py-4 m-0 fw-bold">BETHEL TOTO</h5>
+<div class="cuerpo">
+    <aside class="sidebar" id="menu">
         @php
             $menu = [
                 'GENERAL'        => [['inicio', 'house', 'Inicio', ['Atencion', 'Tecnico']]],
                 'INVENTARIO'     => [['productos.index', 'briefcase', 'Productos y Accesorios', ['Atencion']]],
                 'VENTAS'         => [['ventas.index', 'cart', 'Ventas', ['Atencion']]],
                 'TALLER TÉCNICO' => [['reparaciones.index', 'wrench', 'Reparaciones', ['Atencion', 'Tecnico']],
-                                     ['precios.index', 'currency-dollar', 'Precios de servicio', ['Tecnico']]],
-                'REPORTES'       => [['reportes', 'file-earmark-pdf', 'Reportes en PDF', []]],
+                                     ['precios.index', 'currency-dollar', 'Precios de servicio', ['Atencion', 'Tecnico']]],
+                'REPORTES'       => [['reportes', 'file-earmark-pdf', 'Reportes en PDF', ['Atencion']]],
             ];
         @endphp
         @foreach ($menu as $seccion => $enlaces)
@@ -44,7 +47,7 @@
         </form>
     </aside>
 
-    <main class="flex-fill p-3 p-lg-4">@yield('contenido')</main>
+    <main class="p-3 p-lg-4">@yield('contenido')</main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

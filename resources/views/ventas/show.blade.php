@@ -1,16 +1,12 @@
 @extends('layouts.panel')
 @section('titulo', 'Venta')
+@section('encabezado', 'Venta #' . $venta->id_venta)
 @section('contenido')
-<div class="d-flex justify-content-between">
-    <h4>Venta #{{ $venta->id_venta }}</h4>
-    <a href="{{ route('ventas.index') }}" class="btn btn-light">Volver</a>
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><label class="form-label">Fecha</label><div class="form-control dato d-flex align-items-center">{{ $venta->fecha_venta->format('d-m-Y') }}</div></div>
+    <div class="col-md-4"><label class="form-label">Vendedor</label><div class="form-control dato d-flex align-items-center">{{ $venta->usuario->name }}</div></div>
+    <div class="col-md-4"><label class="form-label">Método de pago</label><div class="form-control dato d-flex align-items-center">{{ $venta->metodo_pago }}</div></div>
 </div>
-
-<dl class="row">
-    <dt class="col-sm-3">Fecha</dt><dd class="col-sm-9">{{ $venta->fecha_venta }}</dd>
-    <dt class="col-sm-3">Vendedor</dt><dd class="col-sm-9">{{ $venta->usuario->name }}</dd>
-    <dt class="col-sm-3">Método de pago</dt><dd class="col-sm-9">{{ $venta->metodo_pago }}</dd>
-</dl>
 
 <div class="table-responsive">
 <table class="table align-middle">
@@ -18,7 +14,7 @@
     <tbody>
     @foreach ($venta->productos as $p)
         <tr>
-            <td>{{ $p->codigo }}</td><td>{{ $p->nombre }}</td><td>{{ $p->pivot->cantidad }}</td>
+            <td><span class="codigo">{{ $p->codigo }}</span></td><td>{{ $p->nombre }}</td><td>{{ $p->pivot->cantidad }}</td>
             <td>Q {{ number_format($p->pivot->precio_unitario, 2) }}</td>
             <td class="text-end">Q {{ number_format($p->pivot->cantidad * $p->pivot->precio_unitario, 2) }}</td>
         </tr>
@@ -26,5 +22,7 @@
     </tbody>
 </table>
 </div>
-<h5 class="text-end">Total: Q {{ number_format($venta->monto_total, 2) }}</h5>
+
+<h4 class="text-end fw-bold text-black">Total: Q {{ number_format($venta->monto_total, 2) }}</h4>
+<div class="text-end mt-3"><a href="{{ route('ventas.index') }}" class="btn btn-light">Volver</a></div>
 @endsection

@@ -3,7 +3,9 @@
 @section('contenido')
 <div class="d-flex justify-content-between mb-3">
     <h4>Productos y Accesorios</h4>
-    <a href="{{ route('productos.create') }}" class="btn btn-primary">+ Nuevo Producto</a>
+    @if (auth()->user()->puede())
+        <a href="{{ route('productos.create') }}" class="btn btn-primary">+ Nuevo Producto</a>
+    @endif
 </div>
 
 <form id="filtros" action="{{ route('productos.index') }}" class="row g-2 mb-3">

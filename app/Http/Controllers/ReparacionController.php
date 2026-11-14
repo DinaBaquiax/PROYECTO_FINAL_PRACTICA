@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PrecioServicio;
 use App\Models\Reparacion;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ReparacionController extends Controller
@@ -22,12 +23,20 @@ class ReparacionController extends Controller
 
     public function index(Request $r)
     {
-        $reparaciones = Reparacion::query()
+        $filtrar = fn ($consulta) => $consulta
             ->when($r->q, fn ($q, $v) => $q->where(fn ($w) => $w->where('id_orden', $v)->orWhere('nombre_cliente', 'like', "%$v%")))
-            ->when($r->estado, fn ($q, $v) => $q->where('estado', $v))
-            ->latest('id_orden')->paginate(10)->withQueryString();
+            ->when($r->estado, fn ($q, $v) => $q->where('estado', $v));
 
-        return view('reparaciones.index', compact('reparaciones'));
+        $lunes = now()->startOfWeek(Carbon::MONDAY);
+
+        $reparaciones = $filtrar(Reparacion::whereIn('estado', ['Pendiente', 'En proceso']))
+            ->orderBy('id_orden')->paginate(10)->withQueryString();
+
+        $terminadas = $filtrar(Reparacion::where(fn ($q) => $q->where('estado', 'Reparado')
+                ->orWhere(fn ($q) => $q->where('estado', 'Entregado')->where('fecha_entrega', '>=', $lunes))))
+            ->orderBy('id_orden')->get();
+
+        return view($r->ajax() ? 'reparaciones._lista' : 'reparaciones.index', compact('reparaciones', 'terminadas'));
     }
 
     public function create() { return view('reparaciones.form', ['reparacion' => new Reparacion]); }
@@ -35,7 +44,7 @@ class ReparacionController extends Controller
 
     public function store(Request $r)
     {
-        Reparacion::create($r->validate($this->reglas()) + ['id_usuario' => auth()->id(), 'fecha_ingreso' => today()]);
+        Reparacion::create($r->validate($this->reglas()) + ['id_usuario' => auth()->id(), 'fecha_ingreso' => now()]);
         return to_route('reparaciones.index')->with('ok', 'Orden creada');
     }
 
@@ -50,17 +59,22 @@ class ReparacionController extends Controller
 
     public function update(Request $r, Reparacion $reparacion)
     {
-        $datos = $r->validate($this->reglas() + [
-            'estado'      => 'required|in:' . implode(',', array_keys(Reparacion::ESTADOS)),
-            'costo_final' => 'nullable|required_if:estado,Reparado,Entregado|numeric|min:0',
-        ]);
+        $reparacion->update($r->validate($this->reglas() + ['costo_final' => 'nullable|numeric|min:0']));
+        return to_route('reparaciones.index')->with('ok', 'Orden actualizada');
+    }
 
-        if ($datos['estado'] === 'Entregado') {
-            $datos['fecha_entrega'] = $reparacion->fecha_entrega ?? today();
+    public function estado(Request $r, Reparacion $reparacion)
+    {
+        $estado = $r->validate(['estado' => 'required|in:' . implode(',', array_keys(Reparacion::ESTADOS))])['estado'];
+        $datos = ['estado' => $estado, 'fecha_entrega' => $estado === 'Entregado' ? ($reparacion->fecha_entrega ?? now()) : null];
+
+        if (in_array($estado, ['Reparado', 'Entregado']) && $reparacion->costo_final === null) {
+            $total = $reparacion->load('detalles', 'repuestos')->total;
+            $datos['costo_final'] = $total > 0 ? $total : $reparacion->costo_estimado;
         }
 
         $reparacion->update($datos);
-        return to_route('reparaciones.index')->with('ok', 'Orden actualizada');
+        return response()->json(['ok' => true]);
     }
 
     public function servicio(Request $r, Reparacion $reparacion)
@@ -84,6 +98,6 @@ class ReparacionController extends Controller
     public function destroy(Reparacion $reparacion)
     {
         $reparacion->delete();
-        return to_route('reparaciones.index')->with('ok', 'Orden eliminada');
+        return back()->with('ok', 'Orden eliminada');
     }
 }
