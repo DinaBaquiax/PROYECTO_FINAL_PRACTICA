@@ -25,9 +25,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('rol:Atencion,Tecnico')->group(function () {
         Route::resource('reparaciones', ReparacionController::class)->parameters(['reparaciones' => 'reparacion']);
-        Route::post('reparaciones/{reparacion}/servicio', [ReparacionController::class, 'servicio'])->name('reparaciones.servicio');
         Route::post('reparaciones/{reparacion}/repuesto', [ReparacionController::class, 'repuesto'])->name('reparaciones.repuesto');
-        Route::patch('reparaciones/{reparacion}/estado', [ReparacionController::class, 'estado'])->name('reparaciones.estado');
         Route::get('precios', [PrecioServicioController::class, 'index'])->name('precios.index');
     });
 

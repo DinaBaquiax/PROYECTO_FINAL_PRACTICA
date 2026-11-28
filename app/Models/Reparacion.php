@@ -6,7 +6,6 @@ class Reparacion extends Modelo
 {
     protected $table = 'reparacion';
     protected $primaryKey = 'id_orden';
-    protected $casts = ['fecha_ingreso' => 'datetime', 'fecha_entrega' => 'datetime'];
 
     const ESTADOS = ['Pendiente' => 'warning', 'En proceso' => 'info', 'Reparado' => 'primary', 'Entregado' => 'success'];
 
@@ -15,7 +14,6 @@ class Reparacion extends Modelo
 
     public function getTotalAttribute(): float
     {
-        return $this->detalles->sum('precio_aplicado')
-             + $this->repuestos->sum(fn ($r) => $r->cantidad * $r->precio_cobrado);
+        return $this->repuestos->sum(fn ($r) => $r->cantidad * $r->precio_cobrado);
     }
 }

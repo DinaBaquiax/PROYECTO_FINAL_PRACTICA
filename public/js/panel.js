@@ -18,3 +18,4 @@ document.getElementById('alternar').addEventListener('click', function () {
     html.classList.toggle('menu-abierto');
   }
 });
+

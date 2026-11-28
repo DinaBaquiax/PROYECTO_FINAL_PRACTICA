@@ -11,7 +11,7 @@ class UsuarioSeeder extends Seeder
     {
         $usuarios = [
             ['name' => 'José Tzunún',   'nombre_usuario' => 'encargado',  'rol' => 'Encargado', 'estado' => 'Activo'],
-            ['name' => 'Luis Estrada',   'nombre_usuario' => 'atencion',   'rol' => 'Atencion',  'estado' => 'Activo'],
+            ['name' => 'Melissa Garía',   'nombre_usuario' => 'atencion',   'rol' => 'Atencion',  'estado' => 'Activo'],
             ['name' => 'Carlos Ramírez', 'nombre_usuario' => 'tecnico',    'rol' => 'Tecnico',   'estado' => 'Activo'],
             ['name' => 'Rocío Marín',    'nombre_usuario' => 'rociomarin', 'rol' => 'Atencion',  'estado' => 'Inactivo'],
         ];

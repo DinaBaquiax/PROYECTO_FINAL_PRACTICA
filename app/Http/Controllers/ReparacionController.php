@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\PrecioServicio;
 use App\Models\Reparacion;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ReparacionController extends Controller
@@ -23,65 +21,45 @@ class ReparacionController extends Controller
 
     public function index(Request $r)
     {
-        $filtrar = fn ($consulta) => $consulta
+        $reparaciones = Reparacion::query()
             ->when($r->q, fn ($q, $v) => $q->where(fn ($w) => $w->where('id_orden', $v)->orWhere('nombre_cliente', 'like', "%$v%")))
-            ->when($r->estado, fn ($q, $v) => $q->where('estado', $v));
-
-        $lunes = now()->startOfWeek(Carbon::MONDAY);
-
-        $reparaciones = $filtrar(Reparacion::whereIn('estado', ['Pendiente', 'En proceso']))
+            ->when($r->estado, fn ($q, $v) => $q->where('estado', $v))
             ->orderBy('id_orden')->paginate(10)->withQueryString();
 
-        $terminadas = $filtrar(Reparacion::where(fn ($q) => $q->where('estado', 'Reparado')
-                ->orWhere(fn ($q) => $q->where('estado', 'Entregado')->where('fecha_entrega', '>=', $lunes))))
-            ->orderBy('id_orden')->get();
-
-        return view($r->ajax() ? 'reparaciones._lista' : 'reparaciones.index', compact('reparaciones', 'terminadas'));
+        return view('reparaciones.index', compact('reparaciones'));
     }
 
     public function create() { return view('reparaciones.form', ['reparacion' => new Reparacion]); }
-    public function edit(Reparacion $reparacion) { return view('reparaciones.form', compact('reparacion')); }
-
-    public function store(Request $r)
-    {
-        Reparacion::create($r->validate($this->reglas()) + ['id_usuario' => auth()->id(), 'fecha_ingreso' => now()]);
-        return to_route('reparaciones.index')->with('ok', 'Orden creada');
-    }
 
     public function show(Reparacion $reparacion)
     {
-        return view('reparaciones.show', [
-            'reparacion' => $reparacion->load('detalles.precio', 'repuestos'),
-            'precios'    => PrecioServicio::where('estado', 'Activo')
-                                ->whereIn('modelo_equipo', [$reparacion->modelo_equipo, 'Todos los modelos'])->get(),
-        ]);
+        return view('reparaciones.show', ['reparacion' => $reparacion->load('repuestos')]);
+    }
+
+    public function edit(Reparacion $reparacion)
+    {
+        return view('reparaciones.form', ['reparacion' => $reparacion->load('repuestos')]);
+    }
+
+    public function store(Request $r)
+    {
+        Reparacion::create($r->validate($this->reglas()) + ['id_usuario' => auth()->id(), 'fecha_ingreso' => today()]);
+        return to_route('reparaciones.index')->with('ok', 'Orden creada');
     }
 
     public function update(Request $r, Reparacion $reparacion)
     {
-        $reparacion->update($r->validate($this->reglas() + ['costo_final' => 'nullable|numeric|min:0']));
-        return to_route('reparaciones.index')->with('ok', 'Orden actualizada');
-    }
+        $datos = $r->validate($this->reglas() + [
+            'estado'      => 'required|in:' . implode(',', array_keys(Reparacion::ESTADOS)),
+            'costo_final' => 'nullable|required_if:estado,Reparado,Entregado|numeric|min:0',
+        ]);
 
-    public function estado(Request $r, Reparacion $reparacion)
-    {
-        $estado = $r->validate(['estado' => 'required|in:' . implode(',', array_keys(Reparacion::ESTADOS))])['estado'];
-        $datos = ['estado' => $estado, 'fecha_entrega' => $estado === 'Entregado' ? ($reparacion->fecha_entrega ?? now()) : null];
-
-        if (in_array($estado, ['Reparado', 'Entregado']) && $reparacion->costo_final === null) {
-            $total = $reparacion->load('detalles', 'repuestos')->total;
-            $datos['costo_final'] = $total > 0 ? $total : $reparacion->costo_estimado;
+        if ($datos['estado'] === 'Entregado') {
+            $datos['fecha_entrega'] = $reparacion->fecha_entrega ?? today();
         }
 
         $reparacion->update($datos);
-        return response()->json(['ok' => true]);
-    }
-
-    public function servicio(Request $r, Reparacion $reparacion)
-    {
-        $id = $r->validate(['id_precio' => 'required|exists:precio_servicio,id_precio'])['id_precio'];
-        $reparacion->detalles()->create(['id_precio' => $id, 'precio_aplicado' => PrecioServicio::find($id)->precio]);
-        return back()->with('ok', 'Servicio aplicado');
+        return to_route('reparaciones.index')->with('ok', 'Orden actualizada');
     }
 
     public function repuesto(Request $r, Reparacion $reparacion)
